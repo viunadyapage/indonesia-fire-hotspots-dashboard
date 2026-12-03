@@ -48,6 +48,18 @@ def judul_bagian(ikon: str, teks: str) -> str:
     return f'<h3 class="judul-bagian">{icons.svg(ikon, 18)}<span>{teks}</span></h3>'
 
 
+def kartu_pertanyaan(ikon: str, judul: str, pertanyaan: str, halaman_rujukan: str) -> str:
+    return (
+        '<div class="kpi-kartu">'
+        f'<div class="kpi-ikon">{icons.svg(ikon, 20)}</div>'
+        '<div class="kpi-isi">'
+        f'<div class="kpi-label">{judul}</div>'
+        f'<div class="kartu-tanya">{pertanyaan}</div>'
+        f'<div class="kpi-ket">Dijawab di: {halaman_rujukan}</div>'
+        '</div></div>'
+    )
+
+
 def kartu_kpi(ikon: str, label: str, nilai: str, keterangan: str = "") -> str:
     ket = f'<div class="kpi-ket">{keterangan}</div>' if keterangan else ""
     return (
@@ -105,24 +117,33 @@ def tren_harian(
     bergerak: pd.Series,
     tampilkan_harian: bool = True,
     tampilkan_bergerak: bool = True,
+    ringkas: bool = False,
 ) -> go.Figure:
     fig = go.Figure()
     if tampilkan_harian:
         fig.add_trace(go.Scatter(
             x=harian.index, y=harian.values, mode="lines", name="Jumlah Titik Panas Harian",
             line=dict(color=WARNA_HARIAN, width=1), opacity=0.45,
-            hovertemplate="%{x|%d %b %Y}<br>Titik panas: %{y:,.0f}<extra></extra>",
+            hovertemplate="%{x|%d/%m/%Y}<br>Titik panas: %{y:,.0f}<extra></extra>",
         ))
     if tampilkan_bergerak:
         fig.add_trace(go.Scatter(
             x=bergerak.index, y=bergerak.values, mode="lines", name="Rata-rata Bergerak (7 Periode)",
             line=dict(color=WARNA_MERAH, width=2),
-            hovertemplate="%{x|%d %b %Y}<br>Rata-rata 7 periode: %{y:,.0f}<extra></extra>",
+            hovertemplate="%{x|%d/%m/%Y}<br>Rata-rata 7 periode: %{y:,.0f}<extra></extra>",
         ))
-    _terapkan_gaya_dasar(fig, tinggi=500)
+    _terapkan_gaya_dasar(fig, tinggi=420 if ringkas else 500)
     fig.update_layout(
         title=dict(text="Tren Perkembangan Jumlah Titik Panas di Indonesia", y=0.96, yanchor="top"),
-        xaxis=dict(title="Tanggal", showgrid=False, rangeslider=dict(visible=True, thickness=0.06)),
+        xaxis=dict(
+            title="Tanggal", showgrid=False, rangeslider=dict(visible=not ringkas, thickness=0.06),
+            hoverformat="%d/%m/%Y",
+            tickformatstops=[
+                dict(dtickrange=[None, "M1"], value="%d/%m/%Y"),
+                dict(dtickrange=["M1", "M12"], value="%m/%Y"),
+                dict(dtickrange=["M12", None], value="%Y"),
+            ],
+        ),
         yaxis=dict(title="Jumlah Titik Panas", gridcolor=WARNA_GRID, zeroline=False),
         # legenda ditaruh tepat di atas area plot, di bawah judul, agar tidak bertabrakan
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),

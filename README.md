@@ -20,6 +20,8 @@ dan kalimat insight dihitung dari data dan filter yang sedang aktif, tidak ada a
 Preprocessing mengikuti notebook: kolom tanggal diubah menjadi datetime dan nilai kosong `frp_sum_snpp` diisi 0
 (seluruhnya terjadi saat `hotspots_snpp = 0`). Tidak ada baris yang dihapus dan outlier dipertahankan.
 
+Nama provinsi pada dataset berbahasa Inggris. Dashboard menampilkannya dalam Bahasa Indonesia (pemetaan ada di `NAMA_PROVINSI_ID`, `utils/data_loader.py`); nilai angka tidak diubah.
+
 ## Tujuan dan pertanyaan analisis
 
 1. Mengetahui persebaran titik panas berdasarkan wilayah. Provinsi mana yang memiliki jumlah titik panas tertinggi?
@@ -29,12 +31,13 @@ Preprocessing mengikuti notebook: kolom tanggal diubah menjadi datetime dan nila
 ## Fitur dashboard
 
 - **Filter global** (sidebar): rentang tahun dan provinsi. Filter memengaruhi semua halaman.
-- **Ringkasan**: KPI (total titik panas, provinsi tertinggi, periode tertinggi, jumlah provinsi) dan insight utama.
+- **Ringkasan**: empat KPI (total titik panas, wilayah tertinggi, periode tertinggi, jumlah provinsi), dua grafik ringkas (Top 5 wilayah dan tren harian), dan tiga pertanyaan analisis.
 - **Persebaran Geospasial**: `scatter_geo` Plotly dengan koordinat pusat provinsi dari notebook; ukuran dan warna gelembung = total titik panas.
 - **Tren Titik Panas**: total harian dan rata-rata bergerak 7 periode (data daily, `hotspots_snpp`).
 - **Distribusi Provinsi**: ranking Top 5 atau Top 10 (data monthly, `hotspots`).
 - **Analisis Temporal**: 10 periode bulan-tahun tertinggi dan rata-rata per bulan kalender pada tahun lengkap 2013-2025.
 - **Data Explorer**: tabel interaktif data harian atau bulanan, dengan unduhan CSV.
+- **Quick Insight** di tiap halaman disembunyikan dalam panah (expander) dan dibuka dengan klik.
 - **Insight dan Rekomendasi**: rangkuman hasil dan rekomendasi yang diturunkan dari data aktif.
 
 Dashboard tidak memiliki filter metrik karena notebook hanya menganalisis jumlah titik panas (`hotspots_snpp` pada daily

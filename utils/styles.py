@@ -87,6 +87,7 @@ section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checke
 .kpi-label {{ font-size: .86rem; color: {WARNA_TEKS_REDUP}; line-height: 1.3; }}
 .kpi-nilai {{ font-size: 1.5rem; font-weight: 600; color: {WARNA_TEKS}; line-height: 1.25; margin-top: .15rem;
     font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }}
+.kartu-tanya {{ font-size: 1rem; font-weight: 500; line-height: 1.4; color: {WARNA_TEKS}; margin-top: .2rem; }}
 .kpi-ket {{ font-size: .82rem; color: {WARNA_TEKS_REDUP}; margin-top: .2rem; }}
 
 /* ---------- Kotak berborder (insight, catatan) ---------- */

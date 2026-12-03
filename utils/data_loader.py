@@ -30,9 +30,9 @@ KOLOM_DAILY = [
 KOLOM_MONTHLY = ["month", "province", "hotspots", "high_confidence", "frp_sum"]
 
 # Koordinat pusat provinsi (perkiraan) yang dipakai di notebook, bagian 4.1.
-# Nama provinsi mengikuti penulisan pada dataset. Koordinat ini adalah pusat
+# Kunci memakai nama provinsi pada dataset (Bahasa Inggris). Koordinat ini adalah pusat
 # provinsi, bukan lokasi titik api yang sebenarnya.
-KOORDINAT_PROVINSI = {
+_KOORDINAT_ASLI = {
     "Aceh": (4.7, 96.7),
     "North Sumatra": (2.1, 99.5),
     "West Sumatra": (-0.9, 100.4),
@@ -70,6 +70,49 @@ KOORDINAT_PROVINSI = {
 }
 
 
+# Nama provinsi pada dataset berbahasa Inggris; dashboard menampilkannya dalam Bahasa Indonesia.
+# Nama yang tidak ada dalam peta ini dibiarkan seperti pada dataset.
+NAMA_PROVINSI_ID = {
+    "Aceh": "Aceh",
+    "North Sumatra": "Sumatera Utara",
+    "West Sumatra": "Sumatera Barat",
+    "Riau": "Riau",
+    "Riau Islands": "Kepulauan Riau",
+    "Jambi": "Jambi",
+    "South Sumatra": "Sumatera Selatan",
+    "Bangka-Belitung Islands": "Kepulauan Bangka Belitung",
+    "Bengkulu": "Bengkulu",
+    "Lampung": "Lampung",
+    "Banten": "Banten",
+    "Jakarta Special Capital Region": "DKI Jakarta",
+    "West Java": "Jawa Barat",
+    "Central Java": "Jawa Tengah",
+    "Special Region of Yogyakarta": "DI Yogyakarta",
+    "East Java": "Jawa Timur",
+    "Bali": "Bali",
+    "West Nusa Tenggara": "Nusa Tenggara Barat",
+    "East Nusa Tenggara": "Nusa Tenggara Timur",
+    "West Kalimantan": "Kalimantan Barat",
+    "Central Kalimantan": "Kalimantan Tengah",
+    "South Kalimantan": "Kalimantan Selatan",
+    "East Kalimantan": "Kalimantan Timur",
+    "North Kalimantan": "Kalimantan Utara",
+    "North Sulawesi": "Sulawesi Utara",
+    "Gorontalo": "Gorontalo",
+    "Central Sulawesi": "Sulawesi Tengah",
+    "West Sulawesi": "Sulawesi Barat",
+    "South Sulawesi": "Sulawesi Selatan",
+    "Southeast Sulawesi": "Sulawesi Tenggara",
+    "Maluku": "Maluku",
+    "North Maluku": "Maluku Utara",
+    "West Papua": "Papua Barat",
+    "Papua": "Papua",
+}
+
+# Koordinat pusat provinsi dengan kunci nama Bahasa Indonesia (sama dengan nama yang tampil di dashboard).
+KOORDINAT_PROVINSI = {NAMA_PROVINSI_ID[nama]: koordinat for nama, koordinat in _KOORDINAT_ASLI.items()}
+
+
 def _baca_csv(path: Path, kolom_wajib: list[str], nama_kolom_waktu: str) -> pd.DataFrame:
     """Baca CSV, cek kolom wajib, lalu ubah kolom waktu menjadi datetime."""
     if not path.exists():
@@ -92,6 +135,9 @@ def _baca_csv(path: Path, kolom_wajib: list[str], nama_kolom_waktu: str) -> pd.D
     # Sama dengan notebook: errors='coerce'. Baris yang gagal diparse menjadi NaT
     # dan otomatis tidak ikut terhitung saat difilter berdasarkan tahun.
     df[nama_kolom_waktu] = pd.to_datetime(df[nama_kolom_waktu], errors="coerce")
+
+    # Tampilkan nama provinsi dalam Bahasa Indonesia (tidak mengubah nilai angka apa pun).
+    df["province"] = df["province"].replace(NAMA_PROVINSI_ID)
     return df
 
 

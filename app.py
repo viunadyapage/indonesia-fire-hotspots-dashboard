@@ -43,9 +43,9 @@ def tampilkan_bagian(ikon: str, teks: str) -> None:
     st.markdown(ch.judul_bagian(ikon, teks), unsafe_allow_html=True)
 
 
-def tampilkan_poin(kalimat: list[str]) -> None:
-    """Tampilkan daftar kalimat insight di dalam kotak berborder."""
-    with st.container(border=True):
+def tampilkan_insight_lipat(label: str, kalimat: list[str]) -> None:
+    """Insight disembunyikan dalam panah (expander); pengguna klik untuk membukanya."""
+    with st.expander(label):
         for isi in kalimat:
             st.markdown(f"- {isi}")
 
@@ -132,7 +132,7 @@ def halaman_ringkasan() -> None:
         ("flame", "Total Titik Panas", an.format_angka(kpi["total"]), "Jumlah deteksi pada data yang ditampilkan"),
         (
             "map-pin",
-            "Provinsi dengan Titik Panas Tertinggi",
+            "Wilayah dengan Titik Panas Tertinggi",
             kpi["provinsi_tertinggi"],
             f"{an.format_angka(kpi['total_provinsi_tertinggi'])} titik panas",
         ),
@@ -147,25 +147,31 @@ def halaman_ringkasan() -> None:
     for isi_kolom, (ikon, label, nilai, keterangan) in zip(kolom, kartu):
         isi_kolom.markdown(ch.kartu_kpi(ikon, label, nilai, keterangan), unsafe_allow_html=True)
 
-    tampilkan_bagian("lightbulb", "Insight Utama")
-    kiri, tengah, kanan = st.columns(3, gap="medium")
-    with kiri:
-        with st.container(border=True):
-            st.markdown('<div class="sub-judul">Persebaran wilayah</div>', unsafe_allow_html=True)
-            st.markdown(an.insight_provinsi(per_provinsi)[0])
-    with tengah:
-        with st.container(border=True):
-            st.markdown('<div class="sub-judul">Perkembangan waktu</div>', unsafe_allow_html=True)
-            st.markdown(an.insight_tren(harian, bergerak_7)[0])
-    with kanan:
-        with st.container(border=True):
-            st.markdown('<div class="sub-judul">Periode tertinggi</div>', unsafe_allow_html=True)
-            st.markdown(an.insight_temporal(bulanan, pola_bulan, rentang_pola)[0])
-
     st.caption(
-        "Total titik panas, provinsi, dan periode tertinggi dihitung dari data bulanan (monthly_province.csv). "
-        "Perkembangan waktu dihitung dari data harian (daily_province.csv, satelit SNPP)."
+        "Seluruh KPI dihitung dari data bulanan (monthly_province.csv) sesuai filter yang aktif."
     )
+
+    tampilkan_bagian("chart-bar", "Gambaran Singkat")
+    kolom_ranking, kolom_tren = st.columns(2, gap="medium")
+    with kolom_ranking:
+        st.plotly_chart(ch.ranking_provinsi(per_provinsi, 5), width="stretch")
+    with kolom_tren:
+        st.plotly_chart(ch.tren_harian(harian, bergerak_7, ringkas=True), width="stretch")
+    st.caption(
+        "Versi ringkas. Grafik lengkap ada di halaman Distribusi Provinsi dan Tren Titik Panas."
+    )
+
+    tampilkan_bagian("info", "Pertanyaan Analisis")
+    pertanyaan = [
+        ("map", "Pertanyaan 1", "Provinsi mana yang memiliki jumlah titik panas tertinggi?",
+         "Persebaran Geospasial dan Distribusi Provinsi"),
+        ("chart-line", "Pertanyaan 2", "Bagaimana perkembangan jumlah titik panas di Indonesia dari waktu ke waktu?",
+         "Tren Titik Panas"),
+        ("calendar", "Pertanyaan 3", "Pada bulan atau periode apa jumlah titik panas mencapai tingkat tertinggi?",
+         "Analisis Temporal"),
+    ]
+    for isi_kolom, (ikon, judul, teks, rujukan) in zip(st.columns(3, gap="medium"), pertanyaan):
+        isi_kolom.markdown(ch.kartu_pertanyaan(ikon, judul, teks, rujukan), unsafe_allow_html=True)
 
 
 def halaman_geospasial() -> None:
@@ -201,7 +207,7 @@ def halaman_geospasial() -> None:
                 "Gelembung berada di pusat provinsi, bukan di lokasi titik api yang sebenarnya. "
                 "Karena itu peta dipakai untuk membandingkan persebaran antarprovinsi."
             )
-    tampilkan_poin(an.insight_provinsi(per_provinsi)[:1])
+    tampilkan_insight_lipat("Lihat insight persebaran wilayah", an.insight_provinsi(per_provinsi))
 
 
 def halaman_tren() -> None:
@@ -228,8 +234,7 @@ def halaman_tren() -> None:
         "Rata-rata bergerak 7 periode meredam fluktuasi harian agar periode kenaikan dan penurunan lebih mudah dibaca."
     )
 
-    tampilkan_bagian("lightbulb", "Quick Insight")
-    tampilkan_poin(an.insight_tren(harian, bergerak_7))
+    tampilkan_insight_lipat("Lihat Quick Insight", an.insight_tren(harian, bergerak_7))
 
 
 def halaman_provinsi() -> None:
@@ -244,8 +249,7 @@ def halaman_provinsi() -> None:
     jumlah = 5 if pilihan == "Top 5" else 10
     st.plotly_chart(ch.ranking_provinsi(per_provinsi, jumlah), width="stretch")
 
-    tampilkan_bagian("lightbulb", "Provinsi Tertinggi")
-    tampilkan_poin(an.insight_provinsi(per_provinsi))
+    tampilkan_insight_lipat("Lihat insight wilayah tertinggi", an.insight_provinsi(per_provinsi))
 
     with st.expander("Lihat seluruh provinsi"):
         tabel = per_provinsi.rename("Total Titik Panas").reset_index()
@@ -280,8 +284,7 @@ def halaman_temporal() -> None:
                 "Dengan begitu setiap bulan kalender memiliki jumlah tahun pengamatan yang sama."
             )
 
-    tampilkan_bagian("lightbulb", "Quick Insight")
-    tampilkan_poin(an.insight_temporal(bulanan, pola_bulan, rentang_pola))
+    tampilkan_insight_lipat("Lihat Quick Insight", an.insight_temporal(bulanan, pola_bulan, rentang_pola))
 
 
 def halaman_data_explorer() -> None:
@@ -312,6 +315,7 @@ def halaman_data_explorer() -> None:
         file_name=nama_file,
         mime="text/csv",
     )
+    st.caption("Nama provinsi ditampilkan dalam Bahasa Indonesia; pada file CSV asli penulisannya Bahasa Inggris.")
     if pilihan == "Data Harian":
         st.caption(
             "Sesuai notebook, nilai kosong pada frp_sum_snpp (seluruhnya terjadi saat hotspots_snpp = 0) diisi 0."
